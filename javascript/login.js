@@ -1,0 +1,5 @@
+const form=document.getElementById('auth'),message=document.getElementById('loginMessage'),password=document.getElementById('password'),showPassword=document.getElementById('showPassword'),email=document.getElementById('email'),remember=document.getElementById('remember');
+function showMessage(text,type){message.className='login-message'+(type?' '+type:'');message.textContent=text;}
+const previous=sessionStorage.getItem('ew_login_error');if(previous){showMessage(previous,'error');sessionStorage.removeItem('ew_login_error');}
+showPassword.addEventListener('click',()=>{const visible=password.type==='text';password.type=visible?'password':'text';showPassword.textContent=visible?'Show':'Hide';});
+form.addEventListener('submit',async e=>{e.preventDefault();const button=form.querySelector('button[type=submit]');button.disabled=true;showMessage('Signing in…');try{await ewApi('/auth/login','POST',{email:email.value.trim(),password:password.value,remember:remember.checked});showMessage('Login successful. Opening Explore-W…','success');location.replace('index.html');}catch(error){showMessage(error.message,'error');button.disabled=false;}});

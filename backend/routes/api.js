@@ -1,0 +1,16 @@
+import {Router} from 'express';
+import rateLimit from 'express-rate-limit';
+import {requireAuth} from '../middleware/auth.js';
+import {wrap} from '../middleware/errors.js';
+import * as a from '../controllers/auth.js';
+import * as t from '../controllers/travel.js';
+const router=Router();const limiter=rateLimit({windowMs:15*60*1000,limit:40,standardHeaders:true,legacyHeaders:false,message:{error:'Too many attempts; try later'}});
+router.get('/health',wrap(t.health));
+router.post('/auth/register',limiter,wrap(a.register));router.post('/auth/login',limiter,wrap(a.login));router.post('/auth/logout',wrap(a.logout));router.get('/auth/me',requireAuth,wrap(a.me));
+router.use(requireAuth);
+router.get('/services/item/:id/availability',wrap(t.availability));router.get('/services/item/:id',wrap(t.item));router.get('/services/:category',wrap(t.catalog));
+router.post('/bookings',wrap(t.book));router.get('/bookings',wrap(t.trips));router.patch('/bookings/:id/cancel',wrap(t.cancel));
+router.get('/profile',wrap(a.me));router.put('/profile',wrap(a.profile));
+router.get('/favorites',wrap(t.favorites));router.post('/favorites',wrap(t.addFavorite));router.delete('/favorites/:id',wrap(t.removeFavorite));
+router.post('/contact',wrap(t.contact));router.post('/newsletter',wrap(t.newsletter));
+export default router;

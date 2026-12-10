@@ -1,0 +1,2 @@
+const signupForm=document.getElementById('auth');
+signupForm.addEventListener('submit',async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(signupForm));if(f.password!==f.confirm)return alert('Passwords do not match.');const button=signupForm.querySelector('button[type=submit]');button.disabled=true;try{await ewApi('/auth/register','POST',{name:f.name,phone:f.phone,email:f.email,password:f.password});alert('Account created. Please log in.');location.href='login.html';}catch(error){alert(error.message);}finally{button.disabled=false;}});
