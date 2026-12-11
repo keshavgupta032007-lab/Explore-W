@@ -45,7 +45,7 @@ export default function BookingSummary({ service, item, pricing, withInsurance }
 
       <p className="summary-note">
         Demo site: no payment is taken and nothing is sent to an airline or hotel. Your booking is only
-        saved in this browser.
+        saved in your Explore-W database with a simulated payment.
       </p>
     </aside>
   );

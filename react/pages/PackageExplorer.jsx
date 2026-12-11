@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { packages, regions, themes, maxPackagePrice } from "../data/packages.js";
+import { useCatalog, useFavorites } from "../hooks/useCatalog.js";
 import { DEFAULT_FILTERS, filterPackages, hasActiveFilters } from "../utils/filterPackages.js";
-import { loadFavorites, saveFavorites, toggleId, selectForBooking, readJSON, readString, removeKey } from "../utils/storage.js";
+import { selectForBooking, readJSON, readString, removeKey } from "../utils/storage.js";
 import DestinationFilter from "../components/DestinationFilter.jsx";
 import DestinationList from "../components/DestinationList.jsx";
 import FavoritesPanel from "../components/FavoritesPanel.jsx";
@@ -14,12 +14,13 @@ function getInitialQuery() {
 
 export default function PackageExplorer() {
   const [filters, setFilters] = useState(() => ({ ...DEFAULT_FILTERS, query: getInitialQuery() }));
-  const [favoriteIds, setFavoriteIds] = useState(loadFavorites);
+  const {items:packages,loading,error} = useCatalog("packages");
+  const {favoriteIds,handleToggleFavorite,error:favoriteError}=useFavorites();
+  const regions=[...new Set(packages.map(p=>p.region))].sort();
+  const themes=[...new Set(packages.map(p=>p.theme))].sort();
+  const maxPackagePrice=Math.ceil(Math.max(10000,...packages.map(p=>p.price))/10000)*10000;
   const [showFavorites, setShowFavorites] = useState(false);
 
-  useEffect(() => {
-    saveFavorites(favoriteIds);
-  }, [favoriteIds]);
 
   useEffect(() => {
     removeKey("exploreW_searchData");
@@ -31,9 +32,6 @@ export default function PackageExplorer() {
     setFilters((current) => ({ ...current, [name]: nextValue }));
   }
 
-  function handleToggleFavorite(id) {
-    setFavoriteIds((current) => toggleId(current, id));
-  }
 
   const visiblePackages = filterPackages(packages, filters, maxPackagePrice);
   const favoritePackages = favoriteIds
@@ -42,6 +40,8 @@ export default function PackageExplorer() {
 
   return (
     <div className="ew-react ew-explorer">
+      {(loading || error || favoriteError) && <p role="status">{error || favoriteError || "Loading packages…"}</p>}
+      <p>Demo prices and availability — not live travel-provider data.</p>
       <DestinationFilter
         filters={filters}
         regions={regions}

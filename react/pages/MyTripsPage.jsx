@@ -1,28 +1,15 @@
-import { useState } from "react";
-import { readJSON, writeJSON } from "../utils/storage.js";
+import { useEffect,useState } from "react";
+import { api } from "../utils/api.js";
 import { formatPrice } from "../utils/format.js";
-
-const BOOKINGS_KEY = "exploreW_bookings";
-
-function loadBookings() {
-  const saved = readJSON(BOOKINGS_KEY, []);
-  return Array.isArray(saved) ? saved.filter((b) => b && typeof b === "object") : [];
-}
-
-export default function MyTripsPage() {
-  const [bookings, setBookings] = useState(loadBookings);
-
-  function handleCancel(index) {
-    if (!bookings[index]) return;
-    if (!window.confirm("Cancel this booking? This cannot be undone.")) return;
-    const next = bookings.map((booking, i) => (i === index ? { ...booking, status: "Cancelled" } : booking));
-    writeJSON(BOOKINGS_KEY, next);
-    setBookings(next);
-  }
-
+export default function MyTripsPage(){
+ const [bookings,setBookings]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ useEffect(()=>{api('/bookings').then(setBookings).catch(e=>setError(e.message)).finally(()=>setLoading(false));},[]);
+ async function handleCancel(index){if(busy||!bookings[index]||!window.confirm('Cancel this booking? This cannot be undone.'))return;setBusy(true);setError('');try{await api('/bookings/'+bookings[index].id+'/cancel','PATCH');setBookings(await api('/bookings'));}catch(e){setError(e.message);}finally{setBusy(false);}}
+ if(loading)return <p>Loading your trips…</p>;
   if (!bookings.length) {
     return (
       <div className="empty">
+        {error && <p role="alert">{error}</p>}
         No bookings yet. <a href="index.html" className="empty-link">Start exploring →</a>
       </div>
     );
@@ -30,6 +17,7 @@ export default function MyTripsPage() {
 
   return (
     <div>
+      {error && <p role="alert">{error}</p>}
       {bookings.map((booking, index) => {
         const cancelled = booking.status === "Cancelled";
         const guests = Number(booking.guests);
@@ -48,7 +36,7 @@ export default function MyTripsPage() {
                     <br />
                   </>
                 )}
-                Status: <b>{booking.status}</b>
+                Status: <b>{booking.status}</b><br/>Demo payment: {booking.payment_status}
               </p>
             </div>
             <div className="price">
@@ -56,7 +44,7 @@ export default function MyTripsPage() {
               <button
                 type="button"
                 className="btn cancel-booking"
-                disabled={cancelled}
+                disabled={cancelled || busy}
                 onClick={() => handleCancel(index)}
               >
                 {cancelled ? "Cancelled" : "Cancel Booking"}

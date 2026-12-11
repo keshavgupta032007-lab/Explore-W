@@ -1,0 +1,2 @@
+export const wrap=fn=>(req,res,next)=>Promise.resolve(fn(req,res)).catch(next);
+export function errors(err,req,res,next){if(res.headersSent)return next(err);if(err.code==='ER_DUP_ENTRY')return res.status(409).json({error:'Record already exists'});if(err.sqlState==='45000'){const msg=err.sqlMessage;return res.status(/not found/i.test(msg)?404:/availability/i.test(msg)?409:400).json({error:msg});}const status=err.status||500;if(status>=500)console.error(err.code||err.message);res.status(status).json({error:status>=500?'Server or database unavailable':err.message});}

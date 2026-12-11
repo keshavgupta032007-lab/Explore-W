@@ -1,3 +1,4 @@
+import { useCatalog } from "../hooks/useCatalog.js";
 import { useEffect, useMemo, useState } from "react";
 import { SERVICE_CONFIG, SORT_LABELS } from "../data/serviceConfig.js";
 import { filterAndSort, getPriceLimit, mapHomeSearch } from "../utils/filterResults.js";
@@ -21,13 +22,14 @@ function initialFormValues(config, homeSearch) {
 }
 
 function ResultsView({ service, config }) {
-  const items = useMemo(() => (window.travelData && window.travelData[service]) || [], [service]);
+  const {items,loading,error} = useCatalog(service);
   const priceLimit = useMemo(() => getPriceLimit(items), [items]);
 
   const [homeSearch] = useState(() => readHomeSearch(service));
   const [form, setForm] = useState(() => initialFormValues(config, homeSearch));
   const [criteria, setCriteria] = useState(() => homeSearch || {});
   const [maxPrice, setMaxPrice] = useState(priceLimit);
+  useEffect(()=>setMaxPrice(priceLimit),[priceLimit]);
   const [onlyTopRated, setOnlyTopRated] = useState(false);
   const [sort, setSort] = useState("priceAsc");
   const { message, visible, showToast } = useToast(1800);
@@ -60,6 +62,8 @@ function ResultsView({ service, config }) {
 
   return (
     <>
+      {(loading || error) && <p role="status">{error || "Loading demo services…"}</p>}
+      <p>Demo prices and availability — not live travel-provider data.</p>
       <form className="search-bar" onSubmit={handleSearch}>
         <div className="search-row">
           {config.fields.map((field) =>
@@ -134,7 +138,7 @@ function ResultsView({ service, config }) {
             {visibleItems.length ? (
               visibleItems.map((item) => (
                 <ResultCard
-                  key={items.indexOf(item)}
+                  key={item.id}
                   service={service}
                   item={item}
                   onBook={(chosen) => selectForBooking(chosen, service)}

@@ -1,0 +1,16 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {bookingInput,person,password} from '../services/validation.js';
+import {calculatePricing} from '../../react/utils/bookingRules.js';
+import {filterAndSort} from '../../react/utils/filterResults.js';
+import {filterPackages,DEFAULT_FILTERS} from '../../react/utils/filterPackages.js';
+import {packages} from '../../react/data/packages.js';
+const input={name:'Test User',email:'Test@example.com',phone:'9876543210',guests:2,date:'2030-01-01',insurance:true,serviceId:'flights-001'};
+test('valid booking input normalizes email',()=>assert.equal(bookingInput(input).email,'test@example.com'));
+test('rejects seven travellers',()=>assert.throws(()=>bookingInput({...input,guests:7})));
+test('rejects nonboolean insurance',()=>assert.throws(()=>bookingInput({...input,insurance:'false'})));
+test('rejects impossible date',()=>assert.throws(()=>bookingInput({...input,date:'2030-02-30'})));
+test('rejects malformed phone/email and short password',()=>{assert.throws(()=>person({...input,phone:'abc'}));assert.throws(()=>person({...input,email:'wrong'}));assert.throws(()=>password('123'));});
+test('original per-person pricing and insurance',()=>assert.equal(calculatePricing('flights',{price:1000},2,true).total,3998));
+test('original fixed booking price',()=>assert.equal(calculatePricing('hotels',{price:1000},2,true).total,2998));
+test('search filters and sort',()=>assert.deepEqual(filterAndSort([{name:'A',price:200,from:'Delhi',to:'Paris'},{name:'B',price:100,from:'Delhi',to:'Paris'},{name:'C',price:50,from:'Dubai',to:'Paris'}],{service:'flights',criteria:{from:'delhi'},maxPrice:300,minRating:0,sort:'priceAsc'}).map(x=>x.name),['B','A']));
+test('original package region/search filter',()=>assert.equal(filterPackages(packages,{...DEFAULT_FILTERS,query:'Dubai'},200000)[0].id,'dubai-explorer'));

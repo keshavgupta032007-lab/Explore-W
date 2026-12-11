@@ -1,0 +1,5 @@
+import {rows} from '../config/db.js';
+import {HttpError} from '../services/validation.js';
+const tables={flights:'flights',hotels:'hotels',trains:'trains',buses:'buses',cabs:'cabs',packages:'holiday_packages'};
+export async function services(category,id){if(!Object.hasOwn(tables,category))throw new HttpError(404,'Unknown category');const data=await rows(`SELECT s.id,s.name,s.country,s.price,s.rating,s.image,d.* FROM services s JOIN ${tables[category]} d ON s.id=d.service_id WHERE s.category=? ${id?'AND s.id=?':''} ORDER BY s.id`,id?[category,id]:[category]);let highlights=[];if(category==='packages')highlights=await rows('SELECT service_id,highlight FROM package_highlights ORDER BY position');return data.map(({service_id,...item})=>({...item,...(category==='packages'?{featured:!!item.featured,highlights:highlights.filter(h=>h.service_id===item.id).map(h=>h.highlight)}:{})}));}
+export async function findService(id){const [s]=await rows('SELECT category FROM services WHERE id=?',[id]);if(!s)throw new HttpError(404,'Service not found');const [item]=await services(s.category,id);return {service:s.category,item};}

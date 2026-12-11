@@ -6,12 +6,12 @@ const watcher = await build({
   build: { watch: {} },
 });
 
-await new Promise((resolve) => {
+await new Promise((resolve, reject) => {
   watcher.on("event", (event) => {
     if (event.code === "END") resolve();
     if (event.code === "ERROR") {
       console.error("React build error:", event.error?.message || event.error);
-      resolve();
+      reject(event.error || new Error("React build failed"));
     }
   });
 });
@@ -21,8 +21,10 @@ await server.listen();
 server.printUrls();
 console.log("Press Ctrl+C to stop.");
 
-process.on("SIGINT", async () => {
+async function shutdown() {
   await watcher.close();
   await server.close();
   process.exit(0);
-});
+}
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);

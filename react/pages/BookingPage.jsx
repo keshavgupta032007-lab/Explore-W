@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { readJSON, writeJSON } from "../utils/storage.js";
+import { api } from "../utils/api.js";
 import { SERVICE_META, calculatePricing, todayString, validateBooking } from "../utils/bookingRules.js";
 import SelectedTrip from "../components/SelectedTrip.jsx";
 import BookingForm from "../components/BookingForm.jsx";
 import BookingSummary from "../components/BookingSummary.jsx";
 
 function getInitialValues() {
-  const user = readJSON("exploreW_currentUser", null) || {};
+  const user = {};
   return {
     name: user.name && user.name !== "Admin" ? user.name : "",
     phone: user.phone && user.phone !== "-" ? user.phone : "",
@@ -19,12 +19,16 @@ function getInitialValues() {
 }
 
 export default function BookingPage() {
-  const [selected] = useState(() => readJSON("exploreW_selectedItem", null));
+  const [selected,setSelected]=useState(null);
+  const [loading,setLoading]=useState(true),[error,setError]=useState(""),[busy,setBusy]=useState(false);
   const [values, setValues] = useState(getInitialValues);
   const [touched, setTouched] = useState({});
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [availability,setAvailability]=useState(null);
+  useEffect(()=>{let active=true;setAvailability(null);if(selected?.item.id && values.date)api(`/services/item/${encodeURIComponent(selected.item.id)}/availability?date=${encodeURIComponent(values.date)}`).then(a=>{if(active)setAvailability(a);}).catch(()=>{});return()=>{active=false;};},[selected,values.date]);
 
+  useEffect(()=>{const id=new URLSearchParams(location.search).get('id');if(!id){setLoading(false);return;}Promise.all([api('/services/item/'+encodeURIComponent(id)),api('/auth/me')]).then(([selection,user])=>{setSelected(selection);setValues(v=>({...v,name:user.name,phone:user.phone,email:user.email}));}).catch(e=>setError(e.message)).finally(()=>setLoading(false));},[]);
   useEffect(() => {
     if (!saved) return undefined;
     const timer = setTimeout(() => {
@@ -33,10 +37,11 @@ export default function BookingPage() {
     return () => clearTimeout(timer);
   }, [saved]);
 
+  if(loading)return <p>Loading booking…</p>;
   if (!selected || !selected.item) {
     return (
       <div className="ew-react ew-booking-empty">
-        <h2>No booking selected</h2>
+        <h2>{error || "No booking selected"}</h2>
         <p>Choose a flight, hotel, package or other option first, then come back here to book it.</p>
         <a className="btn" href="packages.html">Browse packages</a>
       </div>
@@ -64,9 +69,9 @@ export default function BookingPage() {
     setTouched((current) => ({ ...current, [name]: true }));
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    if (saved) return;
+    if (saved || busy) return;
     setSubmitAttempted(true);
     if (Object.keys(errors).length > 0) {
       const firstInvalid = Object.keys(errors)[0];
@@ -74,24 +79,8 @@ export default function BookingPage() {
       return;
     }
 
-    const bookings = readJSON("exploreW_bookings", []);
-    const booking = {
-      id: "EW" + Date.now().toString().slice(-8),
-      name: values.name.trim(),
-      phone: values.phone.trim(),
-      email: values.email.trim(),
-      date: values.date,
-      guests: pricing.travellers,
-      requests: values.requests.trim(),
-      insurance: values.insurance,
-      service,
-      item,
-      total: pricing.total,
-      status: "Saved",
-      created: new Date().toISOString(),
-    };
-    writeJSON("exploreW_bookings", [...bookings, booking]);
-    setSaved(true);
+    setBusy(true);setError('');
+    try{await api('/bookings','POST',{...values,serviceId:item.id,guests:pricing.travellers});setSaved(true);}catch(e){setError(e.message);}finally{setBusy(false);}
   }
 
   return (
@@ -99,11 +88,13 @@ export default function BookingPage() {
       <section className="booking-card">
         <SelectedTrip service={service} item={item} />
         <div className="perforation" />
+        {error && <p role="alert" className="ew-error">{error}</p>}
+        {availability && <p role="status">Demo availability: {availability.remaining} {service === "hotels" || service === "cabs" ? "booking units" : "traveller places"} remaining. Confirmed at checkout.</p>}
         <BookingForm
           values={values}
           errors={errors}
           visibleErrors={visibleErrors}
-          saving={saved}
+          saving={saved || busy}
           backHref={meta.back}
           onChange={handleChange}
           onBlur={handleBlur}
@@ -118,7 +109,7 @@ export default function BookingPage() {
           <div className="success-panel" role="status" aria-live="polite">
             <div className="success-check">✓</div>
             <h2>Booking saved</h2>
-            <p>Saved to My Trips in this browser. Opening your trips…</p>
+            <p>Saved to your MySQL booking history. Opening your trips…</p>
           </div>
         </div>
       )}

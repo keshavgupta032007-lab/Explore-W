@@ -9,7 +9,8 @@
     "dev": "node dev.mjs",
     "build": "vite build",
     "watch": "vite build --watch",
-    "format": "prettier --write \"react/**/*.{js,jsx,css}\""
+    "format": "prettier --write \"react/**/*.{js,jsx,css}\"",
+    "dev:full": "node dev-full.mjs"
   },
   "dependencies": {
     "react": "18.3.1",

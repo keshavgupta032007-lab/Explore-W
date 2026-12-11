@@ -62,8 +62,8 @@ if (searchForm) searchForm.addEventListener("submit", e => {
         showToast("Check-out must be after check-in");
         return;
     }
-    localStorage.setItem("exploreW_searchData", JSON.stringify(data));
-    localStorage.setItem("exploreW_service", currentService);
+    sessionStorage.setItem("exploreW_searchData", JSON.stringify(data));
+    sessionStorage.setItem("exploreW_service", currentService);
     window.location.href = currentService + ".html";
 });
 const menuBtn = document.getElementById("menuBtn"), navMenu = document.getElementById("navMenu");
@@ -73,4 +73,4 @@ if (menuBtn && navMenu) menuBtn.addEventListener("click", () => {
 });
 function showToast(message) { const t = document.getElementById("toast"); if (!t) return; t.textContent = message; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2500) }
 const newsletter = document.getElementById("newsletterForm");
-if (newsletter) newsletter.addEventListener("submit", e => { e.preventDefault(); showToast("Thanks! You are subscribed."); newsletter.reset() });
+if (newsletter) newsletter.addEventListener("submit", async e => { e.preventDefault(); try { await ewApi("/newsletter","POST",{email:document.getElementById("newsletterEmail").value}); showToast("Thanks! You are subscribed."); newsletter.reset(); } catch(error) { showToast(error.message); } });

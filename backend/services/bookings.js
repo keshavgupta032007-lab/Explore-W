@@ -1,0 +1,5 @@
+import {randomUUID} from 'node:crypto';
+import {rows} from '../config/db.js';
+export async function listBookings(userId){const data=await rows('SELECT b.id,b.passenger_name AS name,b.phone,b.email,b.travel_date AS date,b.guests,b.requests,b.insurance,b.total,b.unit_price,b.status,b.created_at AS created,s.category AS service,s.id AS service_id,s.name AS service_name,p.id AS payment_reference,p.status AS payment_status FROM bookings b JOIN services s ON b.service_id=s.id JOIN payments p ON p.booking_id=b.id WHERE b.user_id=? ORDER BY b.created_at DESC,b.id',[userId]);return data.map(({service_id,service_name,...b})=>({...b,item:{id:service_id,name:service_name,price:b.unit_price}}));}
+export async function createBooking(userId,b){const id=randomUUID();await rows('CALL create_booking(?,?,?,?,?,?,?,?,?,?,?)',[id,randomUUID(),userId,b.serviceId,b.date,b.name,b.phone,b.email,b.guests,b.requests,b.insurance]);return (await listBookings(userId)).find(x=>x.id===id);}
+export async function cancelBooking(userId,id){await rows('CALL cancel_booking(?,?)',[id,userId]);return (await listBookings(userId)).find(x=>x.id===id);}

@@ -45,7 +45,7 @@ export default defineConfig({
         server.middlewares.use((req, res, next) => {
           if (req.url === "/" || req.url?.startsWith("/?")) {
             res.statusCode = 302;
-            res.setHeader("Location", "/html/index.html");
+            res.setHeader("Location", "/html/login.html");
             res.end();
             return;
           }
@@ -62,7 +62,9 @@ export default defineConfig({
 
   server: {
     port: 5173,
-    open: "/html/index.html",
+    strictPort: true,
+    proxy: { "/api": "http://127.0.0.1:5001" },
+    open: "/html/login.html",
   },
 
   appType: "mpa",

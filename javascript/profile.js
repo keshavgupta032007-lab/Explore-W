@@ -1,27 +1,7 @@
-const profileBox = document.getElementById("profile");
-
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
-}
-
-let user = null;
-try {
-  user = JSON.parse(localStorage.getItem("exploreW_currentUser") || "null");
-} catch (e) {
-  user = null;
-}
-
-profileBox.innerHTML = user
-  ? `<div class="profile-row"><b>Name</b><span>${escapeHtml(user.name || "-")}</span></div>
-     <div class="profile-row"><b>Email</b><span>${escapeHtml(user.email || "-")}</span></div>
-     <div class="profile-row"><b>Phone</b><span>${escapeHtml(user.phone || "-")}</span></div>
-     <button class="btn profile-logout" id="logoutButton" type="button">Log out</button>`
-  : `<p class="profile-empty">You're not logged in yet.</p><a class="back profile-login-link" href="login.html">Log in →</a>`;
-
-const logoutButton = document.getElementById("logoutButton");
-if (logoutButton) {
-  logoutButton.addEventListener("click", () => {
-    localStorage.removeItem("exploreW_currentUser");
-    window.location.href = "login.html";
-  });
-}
+const profileBox=document.getElementById('profile');
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function showProfile(){try{const user=await ewApi('/profile');profileBox.innerHTML=`<form id="profileForm"><div class="profile-row"><b>Name</b><input name="name" value="${escapeHtml(user.name)}" required></div><div class="profile-row"><b>Email</b><input type="email" name="email" value="${escapeHtml(user.email)}" required></div><div class="profile-row"><b>Phone</b><input name="phone" value="${escapeHtml(user.phone)}" required></div><button class="btn" type="submit">Save profile</button></form><p id="profileMessage" role="status"></p><button class="btn profile-logout" id="logoutButton" type="button">Log out</button>`;
+ document.getElementById('profileForm').addEventListener('submit',async e=>{e.preventDefault();const msg=document.getElementById('profileMessage');try{await ewApi('/profile','PUT',Object.fromEntries(new FormData(e.target)));msg.textContent='Profile updated.';}catch(error){msg.textContent=error.message;}});
+ document.getElementById('logoutButton').addEventListener('click',async()=>{try{await ewApi('/auth/logout','POST');sessionStorage.clear();location.replace('login.html');}catch(error){alert(error.message);}});
+ }catch(error){profileBox.textContent=error.message;}}
+showProfile();

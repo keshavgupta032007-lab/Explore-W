@@ -1,3 +1,4 @@
+import { api } from "../utils/api.js";
 import { useState } from "react";
 import Toast from "../components/Toast.jsx";
 import { useToast } from "../hooks/useToast.js";
@@ -16,6 +17,7 @@ function validateContact(values) {
 
 export default function ContactForm() {
   const [values, setValues] = useState(EMPTY_FORM);
+  const [busy,setBusy]=useState(false);
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const { message, visible, showToast } = useToast(2500);
 
@@ -26,7 +28,7 @@ export default function ContactForm() {
     setValues((current) => ({ ...current, [name]: value }));
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     setSubmitAttempted(true);
     const firstInvalid = Object.keys(errors)[0];
@@ -34,9 +36,8 @@ export default function ContactForm() {
       document.getElementById(`contact-${firstInvalid}`)?.focus();
       return;
     }
-    showToast("Message sent — we’ll reply soon.");
-    setValues(EMPTY_FORM);
-    setSubmitAttempted(false);
+    if(busy)return;setBusy(true);
+    try { await api("/contact","POST",values); showToast("Message sent — we’ll reply soon."); setValues(EMPTY_FORM);setSubmitAttempted(false); } catch(e){showToast(e.message);} finally{setBusy(false);}
   }
 
   const shown = submitAttempted ? errors : {};
@@ -64,7 +65,7 @@ export default function ContactForm() {
           <textarea {...inputProps("message")} placeholder="Message" aria-label="Message" />
           {shown.message && <p className="ew-error" id="contact-message-error" role="alert">{shown.message}</p>}
         </div>
-        <button className="btn" type="submit">Send message</button>
+        <button className="btn" type="submit" disabled={busy}>Send message</button>
       </form>
       <Toast message={message} visible={visible} />
     </>
