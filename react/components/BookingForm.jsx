@@ -75,10 +75,11 @@ export default function BookingForm({ values, errors, visibleErrors, saving, bac
           </span>
         </label>
 
-        <Field id="bk-requests" label="Special requests (optional)" wide>
+        <Field id="bk-requests" label="Special requests (optional)" error={visibleErrors.requests} wide>
           <textarea
             {...inputProps("requests")}
             rows="4"
+            maxLength={1000}
             placeholder="Meals, accessibility, pickup notes or anything else we should know"
           />
         </Field>

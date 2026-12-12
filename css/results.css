@@ -355,3 +355,5 @@
   max-width: 180px;
   line-height: 1.35;
 }
+.result-card > div { min-width: 0; }
+.result-card .meta { overflow-wrap: anywhere; }

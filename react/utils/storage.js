@@ -5,4 +5,4 @@ export function readString(key,fallback=''){return sessionStorage.getItem(key)??
 export function writeString(key,value){sessionStorage.setItem(key,value);}
 export function removeKey(key){sessionStorage.removeItem(key);}
 export function toggleId(ids,id){return ids.includes(id)?ids.filter(x=>x!==id):[...ids,id];}
-export function selectForBooking(item){window.location.href='booking.html?id='+encodeURIComponent(item.id);}
+export function selectForBooking(item){window.location.href='booking.html#/booking/'+encodeURIComponent(item.id);}

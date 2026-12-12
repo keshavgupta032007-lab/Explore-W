@@ -4,6 +4,7 @@ export default function DestinationList({
   destinations,
   favoriteIds,
   onToggleFavorite,
+  favoritesDisabled = false,
   actionLabel,
   onAction,
   emptyMessage = "No packages match your search.",
@@ -25,6 +26,7 @@ export default function DestinationList({
           destination={destination}
           isFavorite={favoriteIds.includes(destination.id)}
           onToggleFavorite={onToggleFavorite}
+          favoriteDisabled={favoritesDisabled}
           actionLabel={actionLabel}
           onAction={onAction}
         />

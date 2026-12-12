@@ -7,7 +7,10 @@ react/
   main.jsx        entry point: finds #react-... containers in the HTML and renders a page into each
   pages/          one component per website page. These own the state (useState / useEffect)
   components/     reusable UI pieces. They receive data and callbacks through props
-  hooks/          custom hooks (useToast)
+  hooks/          custom hooks (useToast, useCatalog)
+  context/        shared FavoritesProvider
+  routing/        nested HashRouter routes, dynamic booking/trip IDs
+  tests/          Vitest + React Testing Library
   data/           plain data: package list, per-service search settings
   utils/          plain JavaScript helpers (no React): filtering, booking rules, storage, formatting
   styles/         CSS for React-rendered UI (class names start with "ew-")
@@ -23,6 +26,7 @@ react/
 | `pages/ResultsPage.jsx` | `flights`, `hotels`, `trains`, `buses`, `cabs` | `react-results` + `data-service` |
 | `pages/MyTripsPage.jsx` | `my-trips.html` | `react-trips` |
 | `pages/ContactForm.jsx` | `contact.html` | `react-contact` |
+| `pages/ProfilePage.jsx` | `profile.html` | `react-profile` |
 
 ## Import rules
 
@@ -35,5 +39,6 @@ react/
 ```bash
 npm run dev      # build + local server + auto reload
 npm run build    # one-off build into react-dist/
+npm run test     # component and utility tests
 npm run format   # Prettier on everything in react/
 ```

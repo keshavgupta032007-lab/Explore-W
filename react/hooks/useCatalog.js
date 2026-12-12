@@ -1,4 +1,19 @@
-import {useEffect,useState} from 'react';
-import {api} from '../utils/api.js';
-export function useCatalog(category){const [items,setItems]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState('');useEffect(()=>{let active=true;setLoading(true);setError('');api('/services/'+category).then(data=>{if(active)setItems(data);}).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};},[category]);return {items,loading,error};}
-export function useFavorites(){const [favoriteIds,setFavoriteIds]=useState([]),[error,setError]=useState(''),[ready,setReady]=useState(false),[busy,setBusy]=useState(false);useEffect(()=>{api('/favorites').then(setFavoriteIds).then(()=>setReady(true)).catch(e=>setError(e.message));},[]);async function handleToggleFavorite(id){if(!ready||busy)return;setBusy(true);setError('');try{const exists=favoriteIds.includes(id);await api(exists?'/favorites/'+encodeURIComponent(id):'/favorites',exists?'DELETE':'POST',exists?{}:{serviceId:id});setFavoriteIds(await api('/favorites'));}catch(e){setError(e.message);}finally{setBusy(false);}}return {favoriteIds,handleToggleFavorite,error};}
+import { useEffect, useState } from 'react';
+import { api } from '../utils/api.js';
+export { useFavorites } from '../context/FavoritesContext.jsx';
+
+export function useCatalog(category) {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    let active = true;
+    setItems([]); setLoading(true); setError('');
+    api('/services/' + encodeURIComponent(category))
+      .then(data => { if (active) setItems(data); })
+      .catch(e => { if (active) setError(e.message); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [category]);
+  return { items, loading, error };
+}

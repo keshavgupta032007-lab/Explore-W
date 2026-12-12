@@ -52,17 +52,19 @@ function ResultsView({ service, config }) {
     showToast("International search updated");
   }
 
-  const visibleItems = filterAndSort(items, {
+  const visibleItems = useMemo(() => filterAndSort(items, {
     service,
     criteria,
     maxPrice,
     minRating: onlyTopRated && config.topRated ? config.topRated.min : 0,
     sort,
-  });
+  }), [items, service, criteria, maxPrice, onlyTopRated, config, sort]);
+
+  if (loading) return <p role="status">Loading demo services…</p>;
+  if (error) return <p role="alert">{error}</p>;
 
   return (
     <>
-      {(loading || error) && <p role="status">{error || "Loading demo services…"}</p>}
       <p>Demo prices and availability — not live travel-provider data.</p>
       <form className="search-bar" onSubmit={handleSearch}>
         <div className="search-row">

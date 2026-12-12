@@ -37,6 +37,6 @@ export function hasActiveFilters(filters) {
     filters.query.trim() !== "" ||
     filters.region !== "All" ||
     filters.theme !== "All" ||
-    filters.maxPrice !== null
+    filters.maxPrice !== null || filters.sort !== DEFAULT_FILTERS.sort
   );
 }

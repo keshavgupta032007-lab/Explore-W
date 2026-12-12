@@ -10,3 +10,11 @@
 [data-theme="dark"] .ew-contact-field [aria-invalid="true"] {
   border-color: var(--coral);
 }
+
+.ew-trip-link { display: inline-block; color: var(--teal); font-weight: 600; margin-top: 10px; }
+.ew-trip-detail > div { min-width: 0; width: 100%; }
+.ew-trip-detail .meta, .result-card .meta { overflow-wrap: anywhere; }
+.ew-trip-fields { display: grid; grid-template-columns: minmax(85px, 1fr) minmax(0, 2fr); gap: 10px 20px; margin: 18px 0; }
+.ew-trip-fields dt { font-weight: 600; }
+.ew-trip-fields dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .ew-trip-fields { grid-template-columns: minmax(0,1fr); gap: 5px; } .ew-trip-fields dd { margin-bottom: 8px; } }

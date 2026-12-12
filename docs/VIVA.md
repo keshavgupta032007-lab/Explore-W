@@ -48,3 +48,11 @@
 5. Open My Trips, cancel and show restored inventory and audit log.
 6. Explain views, function, cursor, indexes and DCL using queries.sql.
 7. Open packages, save a favorite, log out and log in to demonstrate persistence.
+
+## PBE-III frontend extension
+- Why HashRouter? Route within existing HTML pages without changing server paths or converting all 14 pages to SPA. Booking route reads a dynamic service ID; the My Trips parent loads account bookings once and child routes receive them via Outlet context.
+- Why Context API? FavoritesProvider supplies common IDs and mutation function to home/package React components. useContext reads shared state; MySQL retains it across page loads.
+- Why useCallback and useMemo? Stabilize mutation/filter handlers and avoid recalculating filtered arrays unnecessarily. useRef guards in-flight favorite actions and holds form references. React.memo can skip card rendering with unchanged props.
+- Why lazy loading? Dynamic import loads only the current page chunk; Suspense shows a fallback; error boundary handles chunk/component failure. ES modules allow code splitting.
+- What is a controlled form? React state drives input value and onChange updates state; validation blocks invalid submission. Profile uses labelled inputs and responsive Grid.
+- Difference between unit, UI and integration tests? Pure function logic vs component behavior with mocked API vs real Express/MySQL interactions. State which tests you actually ran.

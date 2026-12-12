@@ -55,18 +55,18 @@ export function validateBooking(values, today) {
 
   const name = values.name.trim();
   if (!name) errors.name = "Please enter the traveller's full name.";
-  else if (!/^\p{L}[\p{L}\p{M} .'-]+$/u.test(name)) errors.name = "Use letters only (at least 2 characters).";
+  else if (name.length > 100 || !/^\p{L}[\p{L}\p{M} .'-]+$/u.test(name)) errors.name = "Use letters only (at least 2 characters).";
 
   const phone = values.phone.trim();
   const digits = phone.replace(/\D/g, "");
   if (!phone) errors.phone = "Please enter a phone number.";
-  else if (!/^\+?[\d\s()-]+$/.test(phone) || digits.length < 7 || digits.length > 15) {
+  else if (phone.length > 30 || !/^\+?[\d\s()-]+$/.test(phone) || digits.length < 7 || digits.length > 15) {
     errors.phone = "Enter a valid phone number (7 to 15 digits).";
   }
 
   const email = values.email.trim();
   if (!email) errors.email = "Please enter an email address.";
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = "Enter a valid email, e.g. you@example.com.";
+  else if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = "Enter a valid email, e.g. you@example.com.";
 
   if (!values.date) errors.date = "Please choose a travel date.";
   else if (values.date < today) errors.date = "Travel date cannot be in the past.";
@@ -76,5 +76,6 @@ export function validateBooking(values, today) {
     errors.guests = `Choose between 1 and ${MAX_TRAVELLERS} travellers.`;
   }
 
+  if ((values.requests ?? "").length > 1000) errors.requests = "Special requests must be at most 1000 characters.";
   return errors;
 }

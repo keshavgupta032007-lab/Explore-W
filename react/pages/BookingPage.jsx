@@ -18,7 +18,7 @@ function getInitialValues() {
   };
 }
 
-export default function BookingPage() {
+export default function BookingPage({ serviceId }) {
   const [selected,setSelected]=useState(null);
   const [loading,setLoading]=useState(true),[error,setError]=useState(""),[busy,setBusy]=useState(false);
   const [values, setValues] = useState(getInitialValues);
@@ -26,9 +26,10 @@ export default function BookingPage() {
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [saved, setSaved] = useState(false);
   const [availability,setAvailability]=useState(null);
-  useEffect(()=>{let active=true;setAvailability(null);if(selected?.item.id && values.date)api(`/services/item/${encodeURIComponent(selected.item.id)}/availability?date=${encodeURIComponent(values.date)}`).then(a=>{if(active)setAvailability(a);}).catch(()=>{});return()=>{active=false;};},[selected,values.date]);
+  const [availabilityError,setAvailabilityError]=useState('');
+  useEffect(()=>{let active=true;setAvailability(null);setAvailabilityError('');if(selected?.item.id && values.date)api(`/services/item/${encodeURIComponent(selected.item.id)}/availability?date=${encodeURIComponent(values.date)}`).then(a=>{if(active)setAvailability(a);}).catch(e=>{if(active)setAvailabilityError(e.message);});return()=>{active=false;};},[selected,values.date]);
 
-  useEffect(()=>{const id=new URLSearchParams(location.search).get('id');if(!id){setLoading(false);return;}Promise.all([api('/services/item/'+encodeURIComponent(id)),api('/auth/me')]).then(([selection,user])=>{setSelected(selection);setValues(v=>({...v,name:user.name,phone:user.phone,email:user.email}));}).catch(e=>setError(e.message)).finally(()=>setLoading(false));},[]);
+  useEffect(()=>{let active=true;const id=serviceId;if(!id){setLoading(false);return;}Promise.all([api('/services/item/'+encodeURIComponent(id)),api('/auth/me')]).then(([selection,user])=>{if(active){setSelected(selection);setValues(v=>({...v,name:user.name,phone:user.phone,email:user.email}));}}).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};},[serviceId]);
   useEffect(() => {
     if (!saved) return undefined;
     const timer = setTimeout(() => {
@@ -89,6 +90,7 @@ export default function BookingPage() {
         <SelectedTrip service={service} item={item} />
         <div className="perforation" />
         {error && <p role="alert" className="ew-error">{error}</p>}
+        {availabilityError && <p role="status">Availability preview unavailable. Final capacity is checked at checkout.</p>}
         {availability && <p role="status">Demo availability: {availability.remaining} {service === "hotels" || service === "cabs" ? "booking units" : "traveller places"} remaining. Confirmed at checkout.</p>}
         <BookingForm
           values={values}

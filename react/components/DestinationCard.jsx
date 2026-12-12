@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { formatPrice } from "../utils/format.js";
 
-export default function DestinationCard({
+function DestinationCard({
   destination,
   isFavorite,
   onToggleFavorite,
+  favoriteDisabled = false,
   actionLabel = "Book now",
   onAction,
 }) {
@@ -33,6 +34,7 @@ export default function DestinationCard({
           type="button"
           className={"ew-fav-btn" + (isFavorite ? " is-active" : "")}
           aria-pressed={isFavorite}
+          disabled={favoriteDisabled}
           aria-label={
             isFavorite
               ? `Remove ${destination.name} from favorites`
@@ -74,3 +76,5 @@ export default function DestinationCard({
     </article>
   );
 }
+
+export default memo(DestinationCard);

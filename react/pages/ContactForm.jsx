@@ -7,11 +7,11 @@ const EMPTY_FORM = { name: "", email: "", message: "" };
 
 function validateContact(values) {
   const errors = {};
-  if (!values.name.trim()) errors.name = "Please enter your name.";
+  if (!values.name.trim() || values.name.trim().length > 100) errors.name = "Please enter your name.";
   const email = values.email.trim();
   if (!email) errors.email = "Please enter your email address.";
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = "Enter a valid email, e.g. you@example.com.";
-  if (!values.message.trim()) errors.message = "Please write a message.";
+  else if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = "Enter a valid email, e.g. you@example.com.";
+  if (!values.message.trim() || values.message.trim().length > 5000) errors.message = "Please write a message.";
   return errors;
 }
 
@@ -54,15 +54,15 @@ export default function ContactForm() {
     <>
       <form id="contact" noValidate onSubmit={handleSubmit}>
         <div className="ew-contact-field">
-          <input {...inputProps("name")} placeholder="Name" autoComplete="name" aria-label="Name" />
+          <input {...inputProps("name")} placeholder="Name" maxLength={100} autoComplete="name" aria-label="Name" />
           {shown.name && <p className="ew-error" id="contact-name-error" role="alert">{shown.name}</p>}
         </div>
         <div className="ew-contact-field">
-          <input {...inputProps("email")} type="email" placeholder="Email" autoComplete="email" aria-label="Email" />
+          <input {...inputProps("email")} type="email" placeholder="Email" maxLength={254} autoComplete="email" aria-label="Email" />
           {shown.email && <p className="ew-error" id="contact-email-error" role="alert">{shown.email}</p>}
         </div>
         <div className="ew-contact-field">
-          <textarea {...inputProps("message")} placeholder="Message" aria-label="Message" />
+          <textarea {...inputProps("message")} placeholder="Message" maxLength={5000} aria-label="Message" />
           {shown.message && <p className="ew-error" id="contact-message-error" role="alert">{shown.message}</p>}
         </div>
         <button className="btn" type="submit" disabled={busy}>Send message</button>

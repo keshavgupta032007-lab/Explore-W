@@ -1,3 +1,5 @@
+Historical DBMS upgrade notes; superseded by PBE-III profile/routing/build changes in PBEIII-RUBRIC.md.
+
 # Original vs updated files
 
 - All 14 original HTML files retained. Each adds api.js before init.js; obsolete browser-storage copy updated, public guest bypass changed to registration, original hardcoded demo credentials removed. Static travel source script no longer loaded on pages.

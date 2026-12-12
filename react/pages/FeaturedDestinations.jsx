@@ -4,7 +4,7 @@ import DestinationList from "../components/DestinationList.jsx";
 
 export default function FeaturedDestinations() {
   const {items:packages,loading,error}=useCatalog("packages");
-  const {favoriteIds,handleToggleFavorite,error:favoriteError}=useFavorites();
+  const {favoriteIds,handleToggleFavorite,error:favoriteError,ready,busy}=useFavorites();
 
   function handleExplore(destination) {
     writeJSON("exploreW_searchData", { destination: destination.name });
@@ -14,9 +14,11 @@ export default function FeaturedDestinations() {
 
   const featured = packages.filter((pkg) => pkg.featured);
 
+  if (loading) return <p role="status">Loading destinations…</p>;
+  if (error) return <p role="alert">{error}</p>;
   return (
     <div className="ew-react">
-      {(loading || error || favoriteError) && <p role="status">{error || favoriteError || "Loading destinations…"}</p>}
+      {favoriteError && <p role="alert">{favoriteError}</p>}
       <p className="ew-saved-count" aria-live="polite">
         {favoriteIds.length > 0
           ? `♥ ${favoriteIds.length} saved - view them on the packages page`
@@ -26,6 +28,7 @@ export default function FeaturedDestinations() {
         destinations={featured}
         favoriteIds={favoriteIds}
         onToggleFavorite={handleToggleFavorite}
+        favoritesDisabled={!ready || busy}
         actionLabel="Explore"
         onAction={handleExplore}
       />
