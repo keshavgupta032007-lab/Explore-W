@@ -1,14 +1,22 @@
-# Provision only after reviewing paid MySQL compute and disk charges.
+# Free college demo only. All MySQL data is ephemeral. No paid resources.
 services:
-  - type: pserv
-    name: explore-w-mysql
+  - type: web
+    name: explore-w-backend
     runtime: docker
-    plan: starter
+    plan: free
     region: oregon
     branch: main
-    dockerfilePath: ./deploy/mysql.Dockerfile
+    dockerfilePath: ./deploy/free-demo.Dockerfile
     dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
     envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_ONLY
+        value: "1"
+      - key: HOST
+        value: "0.0.0.0"
       - key: MYSQL_DATABASE
         value: explore_w_db
       - key: MYSQL_USER
@@ -19,46 +27,5 @@ services:
         generateValue: true
       - key: MYSQL_ROOT_HOST
         value: localhost
-    disk:
-      name: mysql-data
-      mountPath: /var/lib/mysql
-      sizeGB: 1
-  - type: web
-    name: explore-w-backend
-    runtime: node
-    plan: free
-    region: oregon
-    branch: main
-    rootDir: backend
-    buildCommand: npm ci
-    startCommand: npm start
-    healthCheckPath: /api/health
-    envVars:
-      - key: NODE_VERSION
-        value: "24"
-      - key: NODE_ENV
-        value: production
-      - key: API_ONLY
-        value: "1"
-      - key: HOST
-        value: "0.0.0.0"
-      - key: DB_HOST
-        fromService:
-          type: pserv
-          name: explore-w-mysql
-          property: host
-      - key: DB_PORT
-        value: "3306"
-      - key: DB_USER
-        value: explore_w_app
-      - key: DB_NAME
-        value: explore_w_db
-      - key: DB_PASSWORD
-        fromService:
-          type: pserv
-          name: explore-w-mysql
-          envVarKey: MYSQL_PASSWORD
-      - key: JWT_SECRET
-        generateValue: true
       - key: FRONTEND_URL
         sync: false

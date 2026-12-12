@@ -1,18 +1,20 @@
-# Deploy Explore-W using Vercel and Render only
-This is a new cloud demo database. Existing local data and the original 14 HTML pages are unchanged. No Railway service is needed. Do not send secrets in chat or commit them.
+# Explore-W: free demo on Vercel + Render
+
+No paid services, no Railway, no disk. Render Free runs MySQL 8.4 and Node/Express in one Docker web service. MySQL binds to 127.0.0.1 and is not public. The original 14 HTML pages, React features, schema, SQL functions, triggers, stored procedures, views, and seed data remain intact. Local .env and database are unchanged.
+
+**Important: this is a college demo, not production storage.** The Render filesystem is ephemeral: newly created accounts, bookings and other data disappear on sleep/restart/redeploy. Use fictitious data only. Original seed data is initialized again and login signing keys rotate on boot to invalidate stale cookies. Free service may sleep after 15 minutes and is resource/usage limited. The Docker memory budget and runtime still require actual deployment verification.
 
 ## Render
-1. Go to https://dashboard.render.com/ and create a Blueprint from this repository (main branch, render.yaml). Review the monthly cost before approving: MySQL uses paid Starter compute with a 1 GB persistent disk; the API uses a Free web service. Both services share the Oregon private network. Free API may cold-start; upgrade only if desired.
-2. At the FRONTEND_URL prompt, enter your actual Vercel production origin if known, or https://example.invalid temporarily. Do not enter a trailing slash. This placeholder prevents login until corrected.
-3. Render generates passwords/JWT secret and links DB credentials privately. MySQL Docker initializes the existing schema, demo seed, functions, triggers, procedures, views and narrowed grants on first startup only. Do not delete the disk to fix an initialization error. Inspect DB logs first. Local records are not migrated.
-4. Open the actual API web service URL plus /api/health. Expect {"status":"ok","database":"connected"}. MySQL has no public endpoint. Check MySQL logs and disk if health fails. Monitor memory on Starter and upgrade if required. Back up the database with logical dumps; do not treat disk snapshots as the only DB backup.
+1. Use the existing Explore-W Blueprint from GitHub main, render.yaml. Review the plan: exactly one Free Docker web service; no disk or paid service. Do not accept any paid upgrade.
+2. At FRONTEND_URL, enter the actual Vercel production HTTPS origin (no trailing slash). If not yet known, explicitly choose a temporary placeholder such as https://example.invalid, then change it on the service Environment page once Vercel is deployed. Until then login/signup will be blocked by origin checks.
+3. Render generates the two MySQL passwords. The entrypoint imports schema, demo seed, functions, triggers, procedures, views and least-privilege grants. It waits for MySQL before starting Express.
+4. Verify the actual Render URL + /api/health returns {"status":"ok","database":"connected"}. If build fails, inspect logs; do not upgrade to paid without approval. If it runs out of memory the free co-location experiment may not be viable.
 
 ## Vercel
-1. Import the same repo into https://vercel.com/new. Choose Other framework, root directory ./, Node 24.x.
-2. Set RENDER_BACKEND_URL to the actual Render HTTPS origin (no path), e.g. https://your-service.onrender.com. Add for Production (and Preview if you want preview builds). Do not add database passwords to Vercel.
-3. Deploy. vercel.ts builds the original React ES module chunks, copies only the four public directories, redirects / to login and forwards /api through a same-origin external rewrite. No SPA catch-all. Only production frontend origin is allowed for mutations.
-4. In Render API service Environment, update FRONTEND_URL to the actual Vercel production HTTPS origin. Save/redeploy. Never disable CSRF or secure cookies to troubleshoot.
-5. Verify /api/health via Vercel, then signup/login, search, favorite, booking, trip cancellation, profile and logout in the production browser. Check Set-Cookie is HttpOnly/Secure and same-origin API requests carry cookies and Origin. Do not run the local integration test against production. Free Render cold starts and Vercel proxy timeout may affect first requests; retry health before UI testing.
+1. Import the same repo into https://vercel.com/new. Choose Other framework, root directory ./ and Node 24.x. Add RENDER_BACKEND_URL as the actual Render HTTPS origin (no path) for Production, and Preview if desired.
+2. Deploy. vercel.ts builds and copies HTML/CSS/JS and React chunks and forwards /api via a same-origin external rewrite. No DB secrets in Vercel.
+3. Set FRONTEND_URL on Render to the actual Vercel production HTTPS origin. Redeploy (this resets demo data). Do not disable CSRF or secure cookies.
+4. Verify /api/health via Vercel then signup, login, search, booking, My Trips, cancel, profile and logout. Use demo credentials and no real personal info. Cold starts can take time.
 
-## Local use
-Existing .env, local MySQL, npm run dev:full and npm run check are unchanged. API_ONLY is only set in Render. Pull latest main using git pull --ff-only origin main. The new cloud config has not been deployed or integration-tested on a live host yet.
+## Local
+git pull --ff-only origin main; npm run dev:full still uses your existing local MySQL configuration. The free-demo Dockerfile is separate from the regular local/production Dockerfile.
