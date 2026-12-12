@@ -17,7 +17,7 @@ COPY database/triggers.sql /docker-entrypoint-initdb.d/04-triggers.sql
 COPY database/procedures.sql /docker-entrypoint-initdb.d/05-procedures.sql
 COPY database/views.sql /docker-entrypoint-initdb.d/06-views.sql
 COPY database/grants.sql /tmp/explore-grants.sql
-RUN (echo "REVOKE ALL PRIVILEGES ON explore_w_db.* FROM 'explore_w_app'@'%';" && sed "s/@'127.0.0.1'/@'%'/g" /tmp/explore-grants.sql) > /docker-entrypoint-initdb.d/07-grants.sql && rm /tmp/explore-grants.sql
+RUN (echo "REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'explore_w_app'@'%';" && sed "s/@'127.0.0.1'/@'%'/g" /tmp/explore-grants.sql) > /docker-entrypoint-initdb.d/07-grants.sql && rm /tmp/explore-grants.sql
 COPY deploy/free-demo.sh /usr/local/bin/free-demo.sh
 RUN chmod 755 /usr/local/bin/free-demo.sh
 EXPOSE 10000
