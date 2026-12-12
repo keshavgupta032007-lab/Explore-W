@@ -15,8 +15,8 @@ export MALLOC_ARENA_MAX=2
 mysql_pid='' ; api_pid=''
 cleanup() {
   trap - EXIT TERM INT
-  if [[ -n "$api_pid" ]]; then kill -TERM "$api_pid" 2>/dev/null || true; fi
-  if [[ -n "$mysql_pid" ]]; then kill -TERM "$mysql_pid" 2>/dev/null || true; fi
+  if [[ -n "$api_pid" ]]; then kill -TERM "$api_pid" 2>/dev/null || gosu mysql /bin/bash -c 'kill -TERM "$1"' _ "$api_pid" 2>/dev/null || true; fi
+  if [[ -n "$mysql_pid" ]]; then kill -TERM "$mysql_pid" 2>/dev/null || gosu mysql /bin/bash -c 'kill -TERM "$1"' _ "$mysql_pid" 2>/dev/null || true; fi
   wait 2>/dev/null || true
 }
 trap cleanup EXIT
@@ -32,7 +32,8 @@ mysql_pid=$!
 echo 'Waiting for demo MySQL initialization...'
 ready=0
 for ((i=0; i<120; i++)); do
-  if ! kill -0 "$mysql_pid" 2>/dev/null; then echo 'MySQL stopped during startup'; exit 1; fi
+  # gosu changes UID, so kill -0 can fail even while MySQL is running.
+  if [[ ! -d /proc/$mysql_pid ]]; then echo 'MySQL stopped during startup'; exit 1; fi
   # A successful query verifies the app user, schema and TCP listener.
   if MYSQL_PWD="$MYSQL_PASSWORD" mysql --protocol=TCP --host=127.0.0.1 --port=3306 \
     --user=explore_w_app --connect-timeout=2 --batch --skip-column-names explore_w_db \
