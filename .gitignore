@@ -7,3 +7,5 @@ node_modules/
 
 react-dist/
 coverage/
+vercel-dist/
+.vercel/

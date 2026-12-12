@@ -1,0 +1,64 @@
+# Provision only after reviewing paid MySQL compute and disk charges.
+services:
+  - type: pserv
+    name: explore-w-mysql
+    runtime: docker
+    plan: starter
+    region: oregon
+    branch: main
+    dockerfilePath: ./deploy/mysql.Dockerfile
+    dockerContext: .
+    envVars:
+      - key: MYSQL_DATABASE
+        value: explore_w_db
+      - key: MYSQL_USER
+        value: explore_w_app
+      - key: MYSQL_PASSWORD
+        generateValue: true
+      - key: MYSQL_ROOT_PASSWORD
+        generateValue: true
+      - key: MYSQL_ROOT_HOST
+        value: localhost
+    disk:
+      name: mysql-data
+      mountPath: /var/lib/mysql
+      sizeGB: 1
+  - type: web
+    name: explore-w-backend
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: API_ONLY
+        value: "1"
+      - key: HOST
+        value: "0.0.0.0"
+      - key: DB_HOST
+        fromService:
+          type: pserv
+          name: explore-w-mysql
+          property: host
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_USER
+        value: explore_w_app
+      - key: DB_NAME
+        value: explore_w_db
+      - key: DB_PASSWORD
+        fromService:
+          type: pserv
+          name: explore-w-mysql
+          envVarKey: MYSQL_PASSWORD
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        sync: false
